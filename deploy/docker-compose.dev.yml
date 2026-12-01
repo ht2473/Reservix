@@ -47,7 +47,7 @@ services:
   # Почтовый сервер-заглушка: принимает письма и показывает их в браузере по
   # адресу http://localhost:8025.
   mailpit:
-    image: axllent/mailpit:v1.32
+    image: axllent/mailpit:v1.33
     restart: unless-stopped
     ports:
       - "8025:8025"
