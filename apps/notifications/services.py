@@ -53,10 +53,7 @@ def notify(
         return None
 
     if deduplicate and obj is not None and _is_duplicate(recipient, kind, obj):
-        logger.debug(
-            "Уведомление подавлено как дубликат",
-            extra={"recipient_id": recipient.pk, "kind": kind},
-        )
+        logger.debug("Уведомление подавлено как дубликат")
         return None
 
     should_email = _resolve_email_flag(recipient, kind, force_email)

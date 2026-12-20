@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal, cast
+from urllib.parse import urlsplit, urlunsplit
 
 from django.conf import settings
 from django.db import connection
@@ -12,7 +13,6 @@ from django.urls import translate_url
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import (
     activate,
-    check_for_language,
     get_language,
     get_language_from_path,
 )
@@ -23,6 +23,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from core.breadcrumbs import BreadcrumbTrail
 from core.logging import get_logger
+from core.redirects import local_path
 
 if TYPE_CHECKING:
     from django_stubs_ext import StrOrPromise
@@ -35,9 +36,12 @@ logger = get_logger("core")
 # ---------------------------------------------------------------------------
 def set_language_cookie(response: HttpResponse, language: str) -> HttpResponse:
     """Записывает выбранный язык в cookie ответа."""
+    supported = {code: code for code, _label in settings.LANGUAGES}
+    if language not in supported:
+        return response
     response.set_cookie(
         settings.LANGUAGE_COOKIE_NAME,
-        language,
+        supported[language],
         max_age=settings.LANGUAGE_COOKIE_AGE,
         path=settings.LANGUAGE_COOKIE_PATH,
         domain=settings.LANGUAGE_COOKIE_DOMAIN,
@@ -62,8 +66,14 @@ def set_language(request: HttpRequest) -> HttpResponse:
         require_https=request.is_secure(),
     ):
         next_url = "/"
+    else:
+        # Из абсолютного Referer оставляем путь, параметры и фрагмент.
+        parts = urlsplit(next_url)
+        next_url = (
+            local_path(urlunsplit(("", "", parts.path or "/", parts.query, parts.fragment))) or "/"
+        )
 
-    if not language or not check_for_language(language):
+    if language not in dict(settings.LANGUAGES):
         return HttpResponseRedirect(next_url)
 
     # Язык адреса возврата, а не действующий: разрешение маршрута должно

@@ -14,6 +14,9 @@ on:
     branches: [main, develop]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # Новый коммит в ту же ветку отменяет предыдущий незавершённый запуск:
 # проверять устаревшее состояние бессмысленно.
 concurrency:

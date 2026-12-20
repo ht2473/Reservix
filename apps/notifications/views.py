@@ -25,6 +25,7 @@ from core.mixins import (
     WindowedPaginationMixin,
 )
 from core.permissions import current_user
+from core.redirects import local_path
 
 #: Поводы, сгруппированные для сводки в шапке раздела. Пользователю важно
 #: различать, что от него ждут действия, а что просто сообщают.
@@ -125,7 +126,7 @@ def open_notification_view(request: AuthenticatedRequest, pk: int) -> HttpRespon
         return redirect("notifications:list")
 
     notification.mark_read()
-    return redirect(notification.url or reverse("notifications:list"))
+    return redirect(local_path(notification.url) or reverse("notifications:list"))
 
 
 @login_required
@@ -136,7 +137,7 @@ def mark_read_view(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     if request.method == "POST":
         notification.mark_read()
 
-    return redirect(request.POST.get("next") or "notifications:list")
+    return redirect(local_path(request.POST.get("next")) or "notifications:list")
 
 
 @login_required

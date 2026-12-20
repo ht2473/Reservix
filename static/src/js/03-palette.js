@@ -60,7 +60,8 @@
   function buildItem(entry, query) {
     const link = document.createElement("a");
     link.className = "palette__item";
-    link.href = entry.url;
+    const url = new URL(entry.url, window.location.origin);
+    link.href = window.location.origin + url.pathname + url.search + url.hash;
     link.setAttribute("role", "option");
     link.setAttribute("aria-selected", "false");
 
@@ -201,7 +202,14 @@
     const source = document.getElementById("palette-entries");
     if (source) {
       try {
-        entries = JSON.parse(source.textContent);
+        entries = JSON.parse(source.textContent).filter(function (entry) {
+          if (typeof entry?.url !== "string" || !entry.url.startsWith("/")) return false;
+          try {
+            return new URL(entry.url, window.location.origin).origin === window.location.origin;
+          } catch {
+            return false;
+          }
+        });
       } catch (error) {
         entries = [];
       }
@@ -226,7 +234,7 @@
         select(items.length - 1);
       } else if (event.key === "Enter") {
         event.preventDefault();
-        if (items[activeIndex]) window.location.href = items[activeIndex].href;
+        if (items[activeIndex]) items[activeIndex].click();
       }
     });
 
