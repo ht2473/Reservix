@@ -1680,7 +1680,7 @@ wheels = [
 
 [[package]]
 name = "reservix"
-version = "1.0.2"
+version = "1.0.3"
 source = { virtual = "." }
 dependencies = [
     { name = "argon2-cffi" },
