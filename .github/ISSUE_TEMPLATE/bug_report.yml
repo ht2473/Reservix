@@ -12,7 +12,7 @@ body:
     attributes:
       label: Версия
       description: Указана в подвале интерфейса и в описании API
-      placeholder: "1.0.2"
+      placeholder: "1.0.3"
     validations:
       required: true
   - type: dropdown
