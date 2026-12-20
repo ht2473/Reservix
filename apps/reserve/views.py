@@ -74,6 +74,7 @@ from core.permissions import (
     current_user,
     is_privileged,
 )
+from core.redirects import local_path
 from core.settings_types import get_reservix_settings
 
 if TYPE_CHECKING:
@@ -349,7 +350,7 @@ def schedule_review_view(request: AuthenticatedRequest, public_id) -> HttpRespon
         request,
         _("Пересмотр назначен на %(date)s") % {"date": entry.review_date},
     )
-    return redirect(request.POST.get("next") or entry.get_absolute_url())
+    return redirect(local_path(request.POST.get("next")) or entry.get_absolute_url())
 
 
 # ---------------------------------------------------------------------------

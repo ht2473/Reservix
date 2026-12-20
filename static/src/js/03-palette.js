@@ -58,24 +58,7 @@
 
   /* Собирает строку результата. */
   function buildItem(entry, query) {
-    const link = document.createElement("a");
-    link.className = "palette__item";
-    link.href = entry.url;
-    link.setAttribute("role", "option");
-    link.setAttribute("aria-selected", "false");
-
-    if (entry.icon) {
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("class", "icon palette__icon");
-      svg.setAttribute("width", "18");
-      svg.setAttribute("height", "18");
-      svg.setAttribute("aria-hidden", "true");
-      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-      use.setAttribute("href", entry.icon);
-      svg.appendChild(use);
-      link.appendChild(svg);
-    }
-
+    const link = entry.link.cloneNode(true);
     const body = document.createElement("span");
     body.className = "palette__text";
 
@@ -199,12 +182,20 @@
     results = dialog.querySelector(".palette__results");
 
     const source = document.getElementById("palette-entries");
-    if (source) {
-      try {
-        entries = JSON.parse(source.textContent);
-      } catch (error) {
-        entries = [];
-      }
+    if (source?.content) {
+      entries = Array.from(source.content.querySelectorAll("a[href]"))
+        .filter(function (link) {
+          const path = link.getAttribute("href");
+          if (!path.startsWith("/") || path.startsWith("//")) return false;
+          try {
+            return new URL(path, window.location.href).origin === window.location.origin;
+          } catch {
+            return false;
+          }
+        })
+        .map(function (link) {
+          return { link, title: link.dataset.title, group: link.dataset.group, keywords: link.dataset.keywords };
+        });
     }
 
     input.addEventListener("input", function () {
@@ -226,7 +217,7 @@
         select(items.length - 1);
       } else if (event.key === "Enter") {
         event.preventDefault();
-        if (items[activeIndex]) window.location.href = items[activeIndex].href;
+        if (items[activeIndex]) items[activeIndex].click();
       }
     });
 

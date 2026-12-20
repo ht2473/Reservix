@@ -71,6 +71,7 @@ from core.mixins import (
     WindowedPaginationMixin,
 )
 from core.permissions import apply_scope_by_path, current_user
+from core.redirects import local_path
 
 #: Роли, ведущие методику: правка весов, построение схем, запуск пересчёта.
 METHODOLOGIST_ROLES: tuple[str, ...] = (Role.ADMIN, Role.HR)
@@ -617,7 +618,7 @@ def recalculate_view(request: AuthenticatedRequest) -> HttpResponse:
             )
             % {"count": result.unreliable},
         )
-    return redirect(request.POST.get("next") or "analytics:schemes")
+    return redirect(local_path(request.POST.get("next")) or "analytics:schemes")
 
 
 # ---------------------------------------------------------------------------
