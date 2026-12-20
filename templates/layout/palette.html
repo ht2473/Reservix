@@ -27,4 +27,15 @@
   </div>
 </dialog>
 
-{{ palette_entries|json_script:"palette-entries" }}
+<template id="palette-entries">
+  {% for entry in palette_entries %}
+    <a href="{{ entry.url }}" class="palette__item" role="option" aria-selected="false"
+       data-title="{{ entry.title }}" data-group="{{ entry.group }}" data-keywords="{{ entry.keywords }}">
+      {% if entry.icon %}
+        <svg class="icon palette__icon" width="18" height="18" aria-hidden="true">
+          <use href="{{ entry.icon }}"></use>
+        </svg>
+      {% endif %}
+    </a>
+  {% endfor %}
+</template>
